@@ -16,9 +16,9 @@ main{padding-bottom:42px}.section{border:1px solid var(--line);background:#fff;b
 .product-evidence{display:block;color:#465a70;margin-top:8px;line-height:1.45}
 .client-matrix td:first-child{font-weight:700}
 .client-matrix .data{min-width:650px}
-#tabs{margin-top:clamp(28px,4vw,48px)}.priority-badge{display:table;margin:.65rem 0;padding:.3rem .6rem;border-radius:6px;background:#11635b;color:#fff;font-size:.85rem;font-weight:700}.priority-badge.medium{background:#f2dfad;color:#49370d}.launch-item summary{cursor:pointer;font-weight:700;color:#115e59}.launch-item p{margin:.65rem 0 0}#launch .data th:first-child{width:48%}.product-price{display:block;margin-top:.35rem;color:#115e59}.service-offer .competitor-conclusions{padding:10px 12px}.service-offer ol{padding-inline-start:1.2rem}.service-offer li+li{margin-top:.45rem}.service-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:.7rem 0 .85rem}.market-chart-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:24px}
-.market-chart-layout>.chart{grid-template-columns:minmax(0,1fr)}
-.market-chart-layout>.competitor-conclusions{margin-top:0}
+#tabs{margin-top:clamp(28px,4vw,48px)}.priority-badge{display:table;margin:.65rem 0;padding:.3rem .6rem;border-radius:6px;background:#11635b;color:#fff;font-size:.85rem;font-weight:700}.priority-badge.medium{background:#f2dfad;color:#49370d}.launch-item summary{cursor:pointer;font-weight:700;color:#115e59}.launch-item p{margin:.65rem 0 0}#launch .data th:first-child{width:48%}.product-price{display:block;margin-top:.35rem;color:#115e59}.service-offer .competitor-conclusions{padding:10px 12px}.service-offer ol{padding-inline-start:1.2rem}.service-offer li+li{margin-top:.45rem}.service-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:.7rem 0 .85rem}.market-chart-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:center;gap:24px}
+.market-chart-layout>.chart{display:contents}
+.market-chart-legend{min-width:0}
 @media(max-width:800px){.market-chart-layout{grid-template-columns:minmax(0,1fr);gap:16px}}
 </style></head><body><header><div class="wrap"><div class="brand">ГоркиLAND</div><h1>Маркетинговая стратегия ГоркиLAND на 2027 год</h1><p>Аттракционы и комплексное оснащение парков</p></div></header>
 <div class="wrap">
@@ -97,7 +97,10 @@ function renderMarket(panel) {
     section.append(element("h2",title));
     if(subtitle) section.append(element("p",subtitle));
     const layout=element("div",undefined,"market-chart-layout");
-    layout.append(chart(data),detail);
+    const diagram=chart(data);
+    const legend=element("div",undefined,"market-chart-legend");
+    legend.append(diagram.querySelector(".legend"),detail);
+    layout.append(diagram,legend);
     section.append(layout);
     panel.append(section);
   }
