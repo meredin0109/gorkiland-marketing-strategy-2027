@@ -20,6 +20,10 @@ main{padding-bottom:42px}.section{border:1px solid var(--line);background:#fff;b
 .market-chart-layout>.chart{display:contents}
 .market-chart-legend{min-width:0}
 @media(max-width:800px){.market-chart-layout{grid-template-columns:minmax(0,1fr);gap:16px}}
+.purchase-switch{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}.purchase-switch button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:white;color:var(--ink);font:inherit;font-weight:600}.purchase-switch button[aria-pressed=true]{background:var(--accent);color:white}.purchase-scroll{overflow:auto;max-width:100%}.purchases .legend{width:100%;table-layout:auto}.purchases .legend th:last-child{white-space:normal}.purchases tfoot td{font-weight:750;background:#edf5f4}.purchase-result{padding:16px 20px;border-left:4px solid var(--accent);background:#edf6f5;margin:16px 0}.purchase-result strong{color:var(--accent)}.purchase-result p{margin:5px 0 0}.purchase-note{font-size:.88rem;color:var(--muted)}.purchases dl{display:grid;grid-template-columns:1fr auto;gap:8px}.purchases dd{font-weight:700;text-align:right}.purchases details{margin-top:10px}.purchases details .purchase-scroll{margin-top:14px}
+@media print{.purchase-switch button[aria-pressed=false]{display:none}.purchases .market-chart-layout{grid-template-columns:32% 65%;gap:3%;break-inside:avoid}.purchases .legend{font-size:9pt}.purchases .pie-stage{width:100%}.purchase-result,.purchases details{break-inside:avoid}.purchases *{print-color-adjust:exact}}
+.purchases[data-year="2026"] details .legend{min-width:660px}
+@media print{.purchases[data-year="2026"]{break-before:page}.purchases[data-year="2026"] details .legend{min-width:0}}
 </style></head><body><header><div class="wrap"><div class="brand">ГоркиLAND</div><h1>Маркетинговая стратегия ГоркиLAND на 2027 год</h1><p>Аттракционы и комплексное оснащение парков</p></div></header>
 <div class="wrap">
 <nav id="tabs" role="tablist" aria-label="Разделы отчёта"></nav><div id="dashboard-flow"><aside id="legend-notes" aria-labelledby="notes-title" hidden><button type="button" id="notes-close">Закрыть</button><h2 id="notes-title" tabindex="-1"></h2><div id="notes-content"></div></aside><main id="panels"></main></div><footer>Источники: бухгалтерская отчётность, Контур.Закупки, UN Comtrade, Eurostat и открытые материалы о проектах.</footer></div>
@@ -49,12 +53,16 @@ return svg;
 }
 function chart(block){const host=element("div",undefined,block.budgets?"chart chart-budget":"chart"),pie=element("div",undefined,"pie"),center=element("div",undefined,"center");
 const total=block.rows.reduce((sum,row)=>sum+row[1],0),value=element("strong",number.format(total)),unit=element("small",block.units);center.append(value,unit);const rubles=block.rublesRate?element("small",undefined,"center-rubles"):null;if(rubles)center.append(rubles);pie.append(center);
-const table=element("table",undefined,"legend");const head=table.createTHead().insertRow();for(const name of ["Категория",...(block.counts?["Количество закупок"]:[]),...(block.hideValueColumn?[]:[block.units]),...(block.rublesRate?["Руб. (≈)"]:[]),block.budgets?"Процент закупок":"Доля",...(block.budgets&&!block.hideBudgetColumns?["Заявленный бюджет, руб.","Доля бюджета"]:[])])head.append(element("th",name));const body=table.createTBody();
+const table=element("table",undefined,"legend");const head=table.createTHead().insertRow();for(const name of ["Категория",...(block.counts?["Количество закупок"]:[]),...(block.hideValueColumn?[]:[block.amounts?"Закупки":block.units]),...(block.rublesRate?["Руб. (≈)"]:[]),block.budgets?"Процент закупок":"Доля",...(block.budgets&&!block.hideBudgetColumns?["Заявленный бюджет, руб.","Доля бюджета"]:[])])head.append(element("th",name));
+if (block.amounts) head.append(element("th","НМЦ, ₽"));
+const body=table.createTBody();
 let end=0,active=-1;const slices=block.rows.map(([name,v,color])=>{const start=end;end+=100*v/total;return {name,v,color,start,end};});
 function select(index){active=active===index?-1:index;pie.style.background="conic-gradient("+slices.map((s,i)=>(active<0||active===i?"#"+s.color:"#dce4ec")+" "+s.start+"% "+s.end+"%").join(",")+")";value.textContent=number.format(active<0?total:slices[active].v);unit.textContent=active<0?block.units:percent.format(slices[active].v/total*100)+"%";if(rubles)rubles.textContent="(≈ "+wholeRubles.format((active<0?total:slices[active].v)*block.rublesRate)+" руб.)";Array.from(body.rows).forEach((row,i)=>{row.classList.toggle("active",i===active);row.querySelector("button").setAttribute("aria-pressed",i===active);});}
-slices.forEach((s,i)=>{const row=body.insertRow(),button=element("button",s.name),swatch=element("span",undefined,"swatch");swatch.style.backgroundColor="#"+s.color;swatch.setAttribute("aria-hidden","true");button.prepend(swatch);button.type="button";button.addEventListener("click",()=>select(i));row.insertCell().append(button);if(block.counts)row.insertCell().textContent=number.format(block.counts[i]);if(!block.hideValueColumn)row.insertCell().textContent=number.format(s.v);if(block.rublesRate)row.insertCell().textContent=wholeRubles.format(s.v*block.rublesRate);row.insertCell().textContent=percent.format(s.v/total*100)+"%";if(block.budgets&&!block.hideBudgetColumns){const budget=block.budgets[i];row.insertCell().textContent=wholeRubles.format(budget);row.insertCell().textContent=percent.format(budget/block.budgets.reduce((sum,v)=>sum+v,0)*100)+"%";}});select(-1);const stage=element("div",undefined,"pie-stage");stage.append(pie,sliceLabels(slices,total));host.append(stage,table);return host;}
+slices.forEach((s,i)=>{const row=body.insertRow(),button=element("button",s.name),swatch=element("span",undefined,"swatch");swatch.style.backgroundColor="#"+s.color;swatch.setAttribute("aria-hidden","true");button.prepend(swatch);button.type="button";button.addEventListener("click",()=>select(i));row.insertCell().append(button);if(block.counts)row.insertCell().textContent=number.format(block.counts[i]);if(!block.hideValueColumn)row.insertCell().textContent=number.format(s.v);if(block.rublesRate)row.insertCell().textContent=wholeRubles.format(s.v*block.rublesRate);row.insertCell().textContent=percent.format(s.v/total*100)+"%";if(block.amounts) row.insertCell().textContent=number.format(block.amounts[i]);
+if(block.budgets&&!block.hideBudgetColumns){const budget=block.budgets[i];row.insertCell().textContent=wholeRubles.format(budget);row.insertCell().textContent=percent.format(budget/block.budgets.reduce((sum,v)=>sum+v,0)*100)+"%";}});select(-1);const stage=element("div",undefined,"pie-stage");stage.append(pie,sliceLabels(slices,total));host.append(stage,table);return host;}
 function drawTable(section,rows){const wrap=element("div",undefined,"tablewrap"),table=element("table",undefined,"data"),head=table.createTHead().insertRow(),body=table.createTBody();rows[0].forEach(parts=>{const th=element("th");rich(th,parts);th.scope="col";head.append(th);});for(const source of rows.slice(1)){const row=body.insertRow();for(const parts of source)rich(row.insertCell(),parts);}
 wrap.append(table);section.append(wrap);}
+
 
 const legendNotes=document.getElementById("legend-notes");
 let trigger;
@@ -86,9 +94,78 @@ function addNotes(card,title,notes,label="Пояснение к диаграмм
   };
 }
 
+function procurementBlock(year=2025){
+  const current=year===2026;
+  const source26={"rows": [[6, 17490000.0, 2281000.0, 0.0, 0.0, 0], [25, 152250091.67, 25195580.0, 0.0, 0.0, 3], [14, 6265371.16, 237077.15, 0.0, 0.0, 1], [1697, 1393597484.01, 26161986.95, 47639932.45, 94001.23, 238]], "other": [["Площадки, качели, игровое и спортивное оборудование", 1089], ["Благоустройство, инфраструктура и малые архитектурные формы", 225], ["Игры, мероприятия, батуты и сезонные развлечения", 173], ["Комплектующие, ремонт и сопутствующие услуги", 93], ["Прочие совпадения по названию", 66], ["Аттракционы без однозначной категории", 48], ["Смешанные закупки", 3]], "labels": [[[393, false], [576, false], [1167, false], [1168, false], [1652, false], [1676, false]], [[356, true], [398, false], [463, false], [491, false], [511, false], [518, false], [586, true], [601, false], [637, false], [643, false], [896, false], [950, true], [1012, false], [1136, false], [1253, true], [1378, false], [1427, true], [1448, false], [1460, true], [1555, false], [1626, false], [1629, false], [1679, false], [1693, false], [1727, false]], [[19, true], [341, true], [387, true], [418, true], [775, true], [802, true], [925, true], [1297, true], [1403, false], [1410, false], [1532, true], [1647, false], [1682, true], [1730, true]]]};
+  const rows=[
+    ["Экстремальные",5,"BA5934",19400000,1954900,0,0],
+    ["Семейные",14,"3068A7",88897186.66,498000,0,2],
+    ["Детские",30,"0F766E",28207038.01,2470810,0,1],
+    ["Иные закупки",820,"63778E",1105292704.76,1490646.68,1415000,65]
+  ];
+  if(current)rows.forEach((row,i)=>{
+    const [count,...values]=source26.rows[i];
+    row.splice(3,row.length-3,...values);
+    row[1]=count;
+  });
+  const countRows=data=>data.reduce((sum,row)=>sum+row[1],0);
+  const section=element("section",undefined,"section purchases");
+  section.dataset.year=year;
+  section.append(element("h2","Закупки аттракционов за "+year+" год"));
+  if(current)section.append(element("p","Сводная таблица закупок · Публикации с 5 января по 15 декабря 2026 года · Из 1 742 уникальных закупок 45 распределены по трём видам аттракционов."));
+  const controls=element("div",undefined,"purchase-switch"),layout=element("div",undefined,"market-chart-layout");
+  const buttons=["Все закупки · "+number.format(countRows(rows)),"Три вида аттракционов · "+countRows(rows.slice(0,3))].map((label,i)=>{
+    const b=element("button",label); b.type="button"; b.onclick=()=>show(i);controls.append(b);return b;
+  });
+  function show(i){
+    const data=i?rows.slice(0,3):rows;
+    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    const diagram=chart({rows:data,units:"закупок",amounts:data.map(r=>r[3])});
+    const table=diagram.querySelector("table"),legend=element("div",undefined,"market-chart-legend");
+    table.rows[0].cells[3].textContent="Начальные цены, ₽";
+    const foot=table.createTFoot().insertRow();
+    for(const v of ["Итого",number.format(countRows(data)),"100%",number.format(data.reduce((a,r)=>a+r[3],0))])foot.insertCell().textContent=v;
+    const wrap=element("div",undefined,"purchase-scroll");wrap.append(table);
+    legend.append(wrap,element("p","Доли рассчитаны по числу закупок. В последнем столбце учтены только цены в российских рублях.","purchase-note"));
+    layout.replaceChildren(diagram,legend);
+  }
+  show(0);
+  section.append(controls,layout);
+  if(!current){
+    const takeaway=element("div",undefined,"purchase-result");
+    takeaway.append(element("strong","Количество закупок"),element("p","Из 49 закупок с определённой категорией 30 относятся к детским аттракционам. У семейных моделей самая высокая сумма начальных цен в рублях среди трёх категорий — 88,90 млн ₽ по 11 закупкам."));
+    section.append(takeaway);
+  }
+  function details(title){
+    const d=element("details",undefined,"competitor-conclusions");d.append(element("summary",title));section.append(d);return d;
+  }
+  const other=details("Состав иных закупок · "+number.format(rows[3][1]));
+  const list=element("dl");
+  for(const [name,n] of current?source26.other:[["Детские и спортивные площадки, сезонное оборудование",502],["Благоустройство, инфраструктура и малые архитектурные формы",132],["Игры и мероприятия",118],["Вид оборудования не указан",38],["Запчасти и обслуживание",25],["Несколько видов аттракционов в одной закупке",5]]){
+    list.append(element("dt",name),element("dd",number.format(n)));
+  }
+  other.append(list);
+  if(!current)other.append(element("p","В двух смешанных закупках во Владивостоке вместе с цепочной каруселью указаны гигантские качели. Обе процедуры учтены только в группе «Иные закупки»."));
+  return section;
+}
 function renderMarket(panel) {
-  const demand=DATA.procurement.find(block=>block.budgets);
-  const byPrice=DATA.procurement.find(block=>block.counts);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   function card(title, data, notes, subtitle, commentTitle = "Комментарий к диаграмме") {
     const section=element("section",undefined,"section");
     const detail=element("details",undefined,"competitor-conclusions");
@@ -99,22 +176,19 @@ function renderMarket(panel) {
     const layout=element("div",undefined,"market-chart-layout");
     const diagram=chart(data);
     const legend=element("div",undefined,"market-chart-legend");
-    legend.append(diagram.querySelector(".legend"),detail);
+    legend.append(diagram.querySelector(".legend"));
+    if (notes.length) legend.append(detail);
     layout.append(diagram,legend);
     section.append(layout);
     panel.append(section);
   }
   const marketSample=DATA.revenue.find(block=>block.type==="chart");
-  card("Доля основных игроков рынка аттракционов",marketSample,[
-    "Суммарная бухгалтерская выручка 16 компаний за 2025 год — 1,393 млрд ₽. Доля каждой компании рассчитана от общей выручки этой выборки."
-  ],"Россия · 2025 год","Как рассчитаны доли");
-  card("Спрос по категориям аттракционов за 2025 год",{...demand,hideValueColumn:true,hideBudgetColumns:true},[
-    "Проценты рассчитаны по общей выборке из 133 наблюдений, в которую вошли 105 закупок из Контура и 28 установок или открытий. На детские аттракционы пришлось 21 наблюдение, на семейные, включая колёса обозрения, — 5.",
-    "В CRM зафиксированы запросы на аттракционы из действующей линейки ГоркиLAND."
-  ],"Закупки из Контура и установки по открытым источникам");
-  card("Тендерные закупки",byPrice,[
-    "195 из 206 процедур относятся к диапазонам до 10 млн ₽. Это распределение всей выборки аттракционного оборудования по заявленным бюджетам."
-  ]);
+  card("Доля основных игроков рынка аттракционов",marketSample,[],"Россия · 2025 год");
+  panel.append(procurementBlock(),procurementBlock(2026));
+
+
+
+
 }
 
 function renderProducts(panel) {
@@ -144,8 +218,8 @@ function renderProducts(panel) {
   priorities.append(element("h2","Продуктовые приоритеты ГоркиLAND на 2027 год"),diagram);
   addComment(priorities,[
     "По внутренней оценке ГоркиLAND, примерно в 60% проанализированных обращений заказчики искали более доступные модели с учётом бюджета и размеров площадки. Это один из аргументов в пользу компактных детских аттракционов до 10 млн ₽.",
-    "В выборке закупок и установок за 2025 год на детские аттракционы пришлось 21 из 133 наблюдений (15,79%). Заявленный бюджет закупок детских аттракционов составил 86,70 млн ₽ — 46,53% бюджета закупок по категориям, показанным в разделе «Анализ рынка».",
-    "В выборке зафиксировано пять семейных наблюдений, включая колёса обозрения. Закупки и установки дают основания дополнить действующую линейку детскими и семейными моделями. В 2027 году в первую очередь развиваем детскую и семейную линейки. Катальные горы оставляем на долгосрочную перспективу."
+    "В 2025 году из 49 закупок, распределённых по трём видам аттракционов, 30 относились к детским моделям, 14 — к семейным и 5 — к экстремальным. В 31 случае классификация предварительная.",
+    "По 11 закупкам семейных аттракционов с ценой в российских рублях сумма начальных цен составила 88,90 млн ₽. Закупки и установки дают основания дополнить действующую линейку детскими и семейными моделями. В 2027 году в первую очередь развиваем детскую и семейную линейки. Катальные горы оставляем на долгосрочную перспективу."
   ]);
   panel.append(priorities);
 
@@ -340,6 +414,8 @@ for(const key of visibleTabs){const label=tabs[key];const button=element("button
  if(key==="products") renderProducts(panel);
  if(key==="roadmap") renderRoadmap(panel);
  if(key==="launch") renderLaunch(panel);
+
+
  for(const block of DATA[key]??[]){if(block.type==="heading"||!section){section=element("section",undefined,"section");panel.append(section);}if(block.type==="heading"){const h=element("h2");rich(h,block.parts);section.append(h);}else if(block.type==="chart")section.append(chart(block));else if(block.type==="table")drawTable(section,block.rows);else if(block.type==="text"){const p=element("p");rich(p,block.parts);section.append(p);}}
 }
 function activate(key){shut();if(!visibleTabs.includes(key))key="market";for(const name of visibleTabs){const on=name===key;document.getElementById(name).hidden=!on;const button=document.getElementById("tab-"+name);button.setAttribute("aria-selected",on);button.tabIndex=on?0:-1;}if(location.hash!=="#"+key)history.replaceState(null,"","#"+key);}
