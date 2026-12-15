@@ -16,9 +16,10 @@ main{padding-bottom:42px}.section{border:1px solid var(--line);background:#fff;b
 .product-evidence{display:block;color:#465a70;margin-top:8px;line-height:1.45}
 .client-matrix td:first-child{font-weight:700}
 .client-matrix .data{min-width:650px}
-#tabs{margin-top:clamp(28px,4vw,48px)}.priority-badge{display:table;margin:.65rem 0;padding:.3rem .6rem;border-radius:6px;background:#11635b;color:#fff;font-size:.85rem;font-weight:700}.priority-badge.medium{background:#f2dfad;color:#49370d}.launch-item summary{cursor:pointer;font-weight:700;color:#115e59}.launch-item p{margin:.65rem 0 0}#launch .data th:first-child{width:48%}.product-price{display:block;margin-top:.35rem;color:#115e59}.service-offer .competitor-conclusions{padding:10px 12px}.service-offer ol{padding-inline-start:1.2rem}.service-offer li+li{margin-top:.45rem}.service-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:.7rem 0 .85rem}.market-demand-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:24px}
-.market-demand-layout>.competitor-conclusions{margin-top:0}
-@media(max-width:800px){.market-demand-layout{grid-template-columns:minmax(0,1fr);gap:16px}}
+#tabs{margin-top:clamp(28px,4vw,48px)}.priority-badge{display:table;margin:.65rem 0;padding:.3rem .6rem;border-radius:6px;background:#11635b;color:#fff;font-size:.85rem;font-weight:700}.priority-badge.medium{background:#f2dfad;color:#49370d}.launch-item summary{cursor:pointer;font-weight:700;color:#115e59}.launch-item p{margin:.65rem 0 0}#launch .data th:first-child{width:48%}.product-price{display:block;margin-top:.35rem;color:#115e59}.service-offer .competitor-conclusions{padding:10px 12px}.service-offer ol{padding-inline-start:1.2rem}.service-offer li+li{margin-top:.45rem}.service-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:.7rem 0 .85rem}.market-chart-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:24px}
+.market-chart-layout>.chart{grid-template-columns:minmax(0,1fr)}
+.market-chart-layout>.competitor-conclusions{margin-top:0}
+@media(max-width:800px){.market-chart-layout{grid-template-columns:minmax(0,1fr);gap:16px}}
 </style></head><body><header><div class="wrap"><div class="brand">ГоркиLAND</div><h1>Маркетинговая стратегия ГоркиLAND на 2027 год</h1><p>Аттракционы и комплексное оснащение парков</p></div></header>
 <div class="wrap">
 <nav id="tabs" role="tablist" aria-label="Разделы отчёта"></nav><div id="dashboard-flow"><aside id="legend-notes" aria-labelledby="notes-title" hidden><button type="button" id="notes-close">Закрыть</button><h2 id="notes-title" tabindex="-1"></h2><div id="notes-content"></div></aside><main id="panels"></main></div><footer>Источники: бухгалтерская отчётность, Контур.Закупки, UN Comtrade, Eurostat и открытые материалы о проектах.</footer></div>
@@ -95,21 +96,16 @@ function renderMarket(panel) {
     for(const note of notes)detail.append(element("p",note));
     section.append(element("h2",title));
     if(subtitle) section.append(element("p",subtitle));
-    const diagram=chart(data);
-    if(data.sideComment){
-      const layout=element("div",undefined,"market-demand-layout");
-      layout.append(diagram,detail);
-      section.append(layout);
-    }else{
-      section.append(diagram,detail);
-    }
+    const layout=element("div",undefined,"market-chart-layout");
+    layout.append(chart(data),detail);
+    section.append(layout);
     panel.append(section);
   }
   const marketSample=DATA.revenue.find(block=>block.type==="chart");
   card("Доля основных игроков рынка аттракционов",marketSample,[
     "Суммарная бухгалтерская выручка 16 компаний за 2025 год — 1,393 млрд ₽. Доля каждой компании рассчитана от общей выручки этой выборки."
   ],"Россия · 2025 год","Как рассчитаны доли");
-  card("Спрос по категориям аттракционов за 2025 год",{...demand,hideValueColumn:true,hideBudgetColumns:true,sideComment:true},[
+  card("Спрос по категориям аттракционов за 2025 год",{...demand,hideValueColumn:true,hideBudgetColumns:true},[
     "Проценты рассчитаны по общей выборке из 133 наблюдений, в которую вошли 105 закупок из Контура и 28 установок или открытий. На детские аттракционы пришлось 21 наблюдение, на семейные, включая колёса обозрения, — 5.",
     "В CRM зафиксированы запросы на аттракционы из действующей линейки ГоркиLAND."
   ],"Закупки из Контура и установки по открытым источникам");
